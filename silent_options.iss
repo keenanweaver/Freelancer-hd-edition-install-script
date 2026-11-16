@@ -68,6 +68,7 @@ begin
 
   // Select Freelancer installation
   DataDirPage.Values[0] := GetParamStr('VanillaFlDir', DataDirPage.Values[0]);
+  SelectBestLanguageOptions;
 
   // Single Player ID Code
   OptionParam := GetParamInt('CallSign', CallSign.SelectedValueIndex);

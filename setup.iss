@@ -343,7 +343,9 @@ begin
       end;
 
       // The install directory is valid, so determine the best language options
-      SelectBestLanguageOptions;
+      // In silent mode this is done in SetSilentOptions so it doesn't override the language options from the command line
+      if not WizardSilent then
+        SelectBestLanguageOptions;
     end;
 
     // Validate install location
