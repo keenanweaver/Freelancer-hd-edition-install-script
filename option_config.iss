@@ -252,7 +252,7 @@ begin
     end;
 
     // dgVoodoo ReShade
-    ReShadeStr := DgVoodooPage.Caption + ':';
+    ReShadeStr := DgVoodooPage2.Caption + ':';
     AddCheckedOptionToMemoStr(ReShadeStr, DgVoodooReShade, NewLine, Space);
 
     // dgVoodoo ReShade shaders
