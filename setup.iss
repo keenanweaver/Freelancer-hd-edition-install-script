@@ -335,8 +335,8 @@ begin
       // If the installer is being run from the same directory as the vanilla Freelancer directory, the installation will fail because the running installer cannot be copied.
       // This checks if the active installer has been ran from any directory inside the selected vanilla Freelancer folder.
       // No issues occur when Freelancer from the vanilla directory is running, so no need to check for that.
-      if Pos(AddBackslash(DataDirPage.Values[0]), AddBackslash(ExpandConstant('{src}'))) > 0 then begin
-        MsgBox('The {#MyAppName} installer is located in the same directory as the vanilla Freelancer directory. This would cause the installation to fail because this file cannot be copied.' + #13#10 + #13#10
+      if Pos(Lowercase(AddBackslash(DataDirPage.Values[0])), Lowercase(AddBackslash(ExpandConstant('{src}')))) > 0 then begin
+        MsgBox('The {#MyAppName} installer is located in the same directory as the vanilla Freelancer directory. This would cause the installation to fail because the {#MyAppName} installer cannot be copied while it is running.' + #13#10 + #13#10
           + 'Please close the {#MyAppName} installer, move the installer .exe file to a directory outside your vanilla Freelancer installation and try again.', mbError, MB_OK);
         Result := False;
         exit;
@@ -351,7 +351,7 @@ begin
     // Validate install location
     if (PageId = wpSelectDir) then begin
       // Needs to be in a seperate if statement since it tries to expand {app} even if not on PageID 6. Pascal what are you doing?!
-      if (Pos(AddBackslash(DataDirPage.Values[0]), AddBackslash(ExpandConstant('{app}'))) > 0) then begin
+      if (Pos(Lowercase(AddBackslash(DataDirPage.Values[0])), Lowercase(AddBackslash(ExpandConstant('{app}')))) > 0) then begin
         MsgBox('{#MyModName} cannot be installed to the same location as your vanilla install. Please select a new location.', mbError, MB_OK);
         Result := False;
         exit;
