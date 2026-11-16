@@ -157,7 +157,7 @@ var
 begin
   if not AdvancedAudioOptions.Checked then begin
     OptionsPath := GetOptionsPath('PerfOptions')
-    InDirectoryOptionsPath := ExpandConstant('{app}\SAVE\Accts\PerfOptions.ini')
+    InDirectoryOptionsPath := ExpandConstant('{app}\SAVE\PerfOptions.ini')
 
     SetSimpleAudioOptions(OptionsPath)
     SetSimpleAudioOptions(InDirectoryOptionsPath)
