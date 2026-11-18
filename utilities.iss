@@ -582,7 +582,7 @@ end;
 // This is mainly used to determine whether it's safe to enable ReShade as it doesn't seem to work correctly on VMs.
 function IsRunningFromVirtualMachine(): Boolean;
 var
-  ScriptExitCode: integer;
+  PcModel: String;
 begin
   // I'm not sure how well ReShade works on Wine and other environments, so to play it safe I'll assume VM if the functions don't succeed.
   Result := true;
@@ -590,19 +590,13 @@ begin
   if IsWine then
     exit;
 
-  // Gets the computer model name(s) through a Powershell call
-  // Put it in a try-catch just to be sure
-  try
-    // This script returns 1 if it thinks the PC is a VM, 0 otherwise.
-    if not (Exec('powershell.exe', '$pc_model = (Get-CimInstance win32_computersystem).Model;' +
-      'if ($pc_model.ToLower().Contains(''virtual machine'') -Or $pc_model.ToLower().Contains(''vmware'') -Or $pc_model.ToLower().Contains(''virtualbox'')) { exit 1 } else { exit 0 }', 
-      '', SW_HIDE, ewWaitUntilTerminated, ScriptExitCode)) then
-      ScriptExitCode := 1;
-  except
-    ScriptExitCode := 1;
-  end;
+  // Gets the computer model name from the registry. This is the same value as (Get-CimInstance win32_computersystem).Model,
+  // but reading it directly avoids launching PowerShell, which may trigger antivirus software.
+  if not RegQueryStringValue(HKEY_LOCAL_MACHINE, 'HARDWARE\DESCRIPTION\System\BIOS', 'SystemProductName', PcModel) then
+    exit;
 
-  Result := ScriptExitCode = 1;
+  PcModel := Lowercase(PcModel);
+  Result := (Pos('virtual machine', PcModel) > 0) or (Pos('vmware', PcModel) > 0) or (Pos('virtualbox', PcModel) > 0);
 end;
 
 // Determine what language the user's system is
