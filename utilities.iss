@@ -7,6 +7,80 @@ begin
   Result := GetProcAddress(LibHandle, 'wine_get_version') <> 0;
 end;
 
+// A Proton build's root folder contains its "proton" launch script
+function IsProtonDir(const Dir: String): Boolean;
+begin
+  Result := (Dir <> '') and FileExists(AddBackslash(Dir) + 'proton');
+end;
+
+// Converts a Unix path to a path on Wine's Z: drive
+function UnixToWinePath(const Path: String): String;
+begin
+  Result := Path;
+  StringChangeEx(Result, '/', '\', True);
+  Result := 'Z:' + Result;
+end;
+
+// Walks up from a Wine binary path (e.g. '<proton dir>\files\lib\wine\i386-unix\wine') to the Proton root folder.
+// Returns an empty string if no parent folder is a Proton build.
+function FindProtonDirAbove(Path: String): String;
+var
+  I: Integer;
+begin
+  Result := '';
+  if Copy(Path, 1, 4) = '\??\' then
+    Delete(Path, 1, 4);
+  if Path = '' then
+    Exit;
+
+  for I := 1 to 5 do begin
+    Path := ExtractFileDir(Path);
+    if IsProtonDir(Path) then begin
+      Result := Path;
+      Exit;
+    end;
+  end;
+end;
+
+// Returns the root folder of the Proton build in use, or an empty string if not running under Proton.
+// Must be called after IsWine is set.
+function GetProtonDir(): String;
+var
+  Path: String;
+  ColonPos: Integer;
+begin
+  Result := '';
+  if not IsWine then
+    Exit;
+
+  // Set by Steam and umu-launcher: "<proton dir>:<runtime dir>"
+  Path := GetEnv('STEAM_COMPAT_TOOL_PATHS');
+  ColonPos := Pos(':', Path);
+  if ColonPos > 0 then
+    Path := Copy(Path, 1, ColonPos - 1);
+  if (Path <> '') and IsProtonDir(UnixToWinePath(Path)) then begin
+    Result := UnixToWinePath(Path);
+    Exit;
+  end;
+
+  // Set by umu-launcher (Heroic, Faugus, Lutris with Proton)
+  Path := GetEnv('PROTONPATH');
+  if (Path <> '') and IsProtonDir(UnixToWinePath(Path)) then begin
+    Result := UnixToWinePath(Path);
+    Exit;
+  end;
+
+  // Exported by Wine regardless of launcher, e.g. '\??\Z:\...\<proton dir>\files\lib\wine\i386-unix\wine'
+  Result := FindProtonDirAbove(GetEnv('WINELOADER'));
+end;
+
+// Steam only needs a compatibilitytool.vdf to register third-party builds (GE, CachyOS, etc.).
+// Valve's own builds are installed as Steam apps and don't ship one.
+function IsOfficialProtonDir(const Dir: String): Boolean;
+begin
+  Result := IsProtonDir(Dir) and not FileExists(AddBackslash(Dir) + 'compatibilitytool.vdf');
+end;
+
 // Shows a debug message to the screen if debug mode is turned on.
 // This function is basically like a debug assert but instead of stopping the program, it shows a message.
 // This is useful for catching bugs during development.

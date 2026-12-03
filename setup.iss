@@ -428,6 +428,9 @@ begin
     DesktopRes := GetResolution();
     RefreshRate := GetRefreshRate();
     IsWine := GetIsWine();
+    ProtonDir := GetProtonDir();
+    IsProton := ProtonDir <> '';
+    IsOfficialProton := IsOfficialProtonDir(ProtonDir);
     HasLightingBug := GetHasLightingBug();
     GpuManufacturer := GetGpuManufacturer();
     SystemLanguage := GetSystemLanguage();
