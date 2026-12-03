@@ -81,6 +81,19 @@ begin
   Result := IsProtonDir(Dir) and not FileExists(AddBackslash(Dir) + 'compatibilitytool.vdf');
 end;
 
+// Checks if the prefix's 32-bit d3dcompiler_47.dll is Wine's built-in one, which can't compile ReShade's effects.
+// Wine's built-in DLLs carry the "Wine builtin DLL" marker in their DOS header.
+function HasBuiltinD3DCompiler(): Boolean;
+var
+  Contents: AnsiString;
+begin
+  Result := False;
+  if not IsWine then
+    Exit;
+  if LoadStringFromFile(ExpandConstant('{sys}\d3dcompiler_47.dll'), Contents) then
+    Result := Pos('Wine builtin DLL', Copy(Contents, 1, 128)) > 0;
+end;
+
 // Converts a Windows path on the C: or Z: drive to its Linux path. Returns an empty string if that isn't possible.
 function GetLinuxPath(const WinPath: String): String;
 var

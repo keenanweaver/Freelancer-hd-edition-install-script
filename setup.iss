@@ -341,6 +341,20 @@ begin
         end;
     end;
 
+    // Wine's built-in d3dcompiler_47 can't compile ReShade's effects, so tell the user how to install the native one
+    if (((PageId = DxWrapperPage2.ID) and DxWrapperReShade.Checked) or ((PageId = DgVoodooPage2.ID) and DgVoodooReShade.Checked))
+      and HasBuiltinD3DCompiler() and (not WizardSilent) then
+    begin
+      if IsProton then
+        MsgBox(
+          'It seems your Proton prefix uses Wine''s built-in shader compiler, which can''t compile ReShade''s effects. To use ReShade, install d3dcompiler_47 into your Proton prefix with Winetricks or Protontricks (e.g. "protontricks <appid> d3dcompiler_47").',
+          mbInformation, MB_OK)
+      else
+        MsgBox(
+          'It seems your Wine prefix uses Wine''s built-in shader compiler, which can''t compile ReShade''s effects. To use ReShade, install d3dcompiler_47 into your Wine prefix with Winetricks (e.g. "winetricks d3dcompiler_47").',
+          mbInformation, MB_OK);
+    end;
+
     // If the user has selected the "do not pause on Alt-Tab" option, ask them if they want the game audio to continue playing in the background too.
     if (PageId = PageMiscOptions.ID) and (DoNotPauseOnAltTab.Checked) and (not WizardSilent) then
     begin
