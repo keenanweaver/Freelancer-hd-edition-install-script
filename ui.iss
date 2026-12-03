@@ -1346,7 +1346,7 @@ begin
   descSkipIntros.Top := descJumpTunnelDuration.Top + ScaleY(60);
   descSkipIntros.Width := PageSkips.SurfaceWidth;
   descSkipIntros.Caption := 'This option skips the 3 movies that play when the game starts, which include the Microsoft logo, Digital Anvil logo, and Freelancer intro.';
-  if IsWine then
+  if not CanPlayIntroMovies() then
     descSkipIntros.Caption := descSkipIntros.Caption + ' Unfortunately, these movies do not work on Wine.';
   
   SkipIntros := TCheckBox.Create(PageSkips);
@@ -1354,7 +1354,7 @@ begin
   SkipIntros.Top := descJumpTunnelDuration.Top + ScaleY(40);
   SkipIntros.Caption := 'Skip startup intros';
   SkipIntros.Width := PageSkips.SurfaceWidth - ScaleX(8);
-  SkipIntros.Enabled := not IsWine;
+  SkipIntros.Enabled := CanPlayIntroMovies();
 
   descSkippableCutscenes := TNewStaticText.Create(PageSkips);
   descSkippableCutscenes.Parent := PageSkips.Surface;

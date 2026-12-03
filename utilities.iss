@@ -81,6 +81,12 @@ begin
   Result := IsProtonDir(Dir) and not FileExists(AddBackslash(Dir) + 'compatibilitytool.vdf');
 end;
 
+// The intro movies don't play on Wine or official Proton, but do on unofficial Proton builds
+function CanPlayIntroMovies(): Boolean;
+begin
+  Result := not IsWine or (IsProton and not IsOfficialProton);
+end;
+
 // Shows a debug message to the screen if debug mode is turned on.
 // This function is basically like a debug assert but instead of stopping the program, it shows a message.
 // This is useful for catching bugs during development.
