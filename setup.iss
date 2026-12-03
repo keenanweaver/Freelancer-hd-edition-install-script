@@ -221,12 +221,11 @@ begin
         if FileExists(ExpandConstant('{app}\EXE\fldirectip.hta')) then
           FileReplaceString(ExpandConstant('{app}\EXE\fldirectip.hta'), 'If Err Then', 'If True Then');
 
-        if not IsWine then
-        begin
-          // Delete potential UTF-8 BOM headers in all edited config files. May not work properly on Wine.
-          for i := 0 to EditedConfigFiles.Count - 1 do
-            RemoveUtf8Bom(EditedConfigFiles[i]);
-        end else
+        // Delete potential UTF-8 BOM headers in all edited config files
+        for i := 0 to EditedConfigFiles.Count - 1 do
+          RemoveUtf8Bom(EditedConfigFiles[i]);
+
+        if IsWine then
         begin
           // Prevents the mouse from warping on some Wine setups. See https://gitlab.winehq.org/wine/wine/-/wikis/Useful-Registry-Keys
           RegWriteStringValue(HKEY_CURRENT_USER, 'Software\Wine\AppDefaults\Freelancer.exe\DirectInput', 'MouseWarpOverride', 'disable');
