@@ -313,6 +313,12 @@ begin
         mbConfirmation, MB_YESNO) = IDYES
     end;
 
+    // Official Proton may lack the DirectShow components needed to play the intro movies
+    if (PageId = PageSkips.ID) and IsOfficialProton and (not SkipIntros.Checked) and (not WizardSilent) then
+      MsgBox(
+        'It seems you''re using an official Proton build. If the startup intro movies don''t show in-game, install DirectShow into your Proton prefix with Winetricks or Protontricks (e.g. "protontricks <appid> quartz").',
+        mbInformation, MB_OK);
+
     // If they specify an offline file in the cmd line. Check if it's valid, if not don't let them continue.
     # if !AllInOneInstall
     if ((PageId = wpWelcome) and (OfflineInstall <> 'false') and (not FileExists(OfflineInstall) or (Pos('.7z',OfflineInstall) < 1))) then begin
