@@ -687,11 +687,9 @@ function IsRunningFromVirtualMachine(): Boolean;
 var
   PcModel: String;
 begin
-  // I'm not sure how well ReShade works on Wine and other environments, so to play it safe I'll assume VM if the functions don't succeed.
+  // I'm not sure how well ReShade works in other environments, so to play it safe I'll assume VM if the functions don't succeed.
+  // Wine reports the host's real model name here, so a Linux host that is itself a VM is still detected.
   Result := true;
-
-  if IsWine then
-    exit;
 
   // Gets the computer model name from the registry. This is the same value as (Get-CimInstance win32_computersystem).Model,
   // but reading it directly avoids launching PowerShell, which may trigger antivirus software.
