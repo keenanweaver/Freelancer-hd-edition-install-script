@@ -579,9 +579,12 @@ var
   deviceString: AnsiString;
 begin
   try
-    // TODO: Consider returning AMD in GetGpuManufacturer if IsWine as the new dgVoodoo version doesn't appear to work on Wine anyway.
+    // The new dgVoodoo version doesn't appear to work on Wine, so always use the old one there without asking the user
     if IsWine then
-      RaiseException('Wine just returns "Wine Adapter", so don''t bother');
+    begin
+      Result := AMDOrOther;
+      exit;
+    end;
 
     // Loop over all display devices in the system
     while true do
