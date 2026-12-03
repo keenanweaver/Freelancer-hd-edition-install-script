@@ -81,6 +81,26 @@ begin
   Result := IsProtonDir(Dir) and not FileExists(AddBackslash(Dir) + 'compatibilitytool.vdf');
 end;
 
+// Converts a Windows path on the C: or Z: drive to its Linux path. Returns an empty string if that isn't possible.
+function GetLinuxPath(const WinPath: String): String;
+var
+  Prefix: String;
+begin
+  Result := '';
+  if CompareText(Copy(WinPath, 1, 3), 'Z:\') = 0 then
+    Result := Copy(WinPath, 3, Length(WinPath))
+  else if CompareText(Copy(WinPath, 1, 3), 'C:\') = 0 then
+  begin
+    Prefix := GetEnv('WINEPREFIX');
+    if Prefix = '' then
+      Exit;
+    while (Length(Prefix) > 1) and (Prefix[Length(Prefix)] = '/') do
+      Delete(Prefix, Length(Prefix), 1);
+    Result := Prefix + '/drive_c/' + Copy(WinPath, 4, Length(WinPath));
+  end;
+  StringChangeEx(Result, '\', '/', True);
+end;
+
 // The intro movies don't play on plain Wine, but do on Proton (official builds may need DirectShow installed)
 function CanPlayIntroMovies(): Boolean;
 begin

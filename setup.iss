@@ -263,6 +263,44 @@ begin
     end;
 end;
 
+procedure CurPageChanged(CurPageID: Integer);
+var
+  ExePath, LinuxExePath, LinuxInfo, Caption: String;
+  ClickFinishPos: Integer;
+begin
+  // Shortcuts made inside a Wine prefix don't show up on the Linux desktop (Proton) or may use the wrong Wine version.
+  // Untick the desktop shortcut once, so the user's own choice sticks when going back to this page.
+  // Tasks given on the command line take precedence.
+  if (CurPageID = wpSelectTasks) and IsWine and not DesktopIconDefaultApplied
+    and (ExpandConstant('{param:TASKS|}') = '') and (ExpandConstant('{param:MERGETASKS|}') = '') then
+  begin
+    WizardSelectTasks('!desktopicon');
+    DesktopIconDefaultApplied := True;
+  end;
+
+  // Tell the user which file to add to their launcher instead
+  if (CurPageID = wpFinished) and IsWine then
+  begin
+    ExePath := ExpandConstant('{app}\EXE\{#MyAppExeName}');
+    LinuxExePath := GetLinuxPath(ExePath);
+    if LinuxExePath = '' then
+      LinuxExePath := ExePath;
+
+    LinuxInfo := 'To play on Linux, add this file to your launcher (e.g. Steam, Heroic, Lutris, or Bottles) and run it with the same Wine/Proton version and prefix you used for this installer:' + #13#10 + LinuxExePath;
+
+    // Insert the info before "Click Finish to exit Setup."
+    Caption := WizardForm.FinishedLabel.Caption;
+    ClickFinishPos := Pos(SetupMessage(msgClickFinish), Caption);
+    if ClickFinishPos > 0 then
+      Insert(LinuxInfo + #13#10#13#10, Caption, ClickFinishPos)
+    else
+      Caption := Caption + #13#10#13#10 + LinuxInfo;
+
+    WizardForm.FinishedLabel.Caption := Caption;
+    WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
+  end;
+end;
+
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
   // If the user doesn't want to select the options manually, skip all the option pages
@@ -448,6 +486,7 @@ begin
     // Initialize UI. This populates all our UI elements with text, size and other properties
     InitializeUi();
     SetDefaultOptions();
+
 
     // If the user wants to do a silent install, parse all selected options from the given command line args
     if WizardSilent then
