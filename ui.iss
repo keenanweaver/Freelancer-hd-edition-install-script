@@ -1469,14 +1469,9 @@ begin
   begin
     // Give Wine users some tips on how to avoid compatibility issues; could be useful.
     MsgBox(
-      'It seems you''re using Wine. It''s possible that {#MyAppName} won''t run out of the box on your setup due to incompatibilities. From our testing, {#MyAppName} works best on Linux when the mod is installed and launched with Lutris.'
-      + #13#10#13#10 + 'This installer will automatically set the "native,builtin" d3d8 override in your environment to ensure the graphics-related DLLs provided by {#MyAppName} are loaded. However, this may or may not work on your setup.'
-      + #13#10#13#10 + 'If you experience crashes, bad colors, or other compatibility issues during gameplay, you may need to remove/replace/override any of the following DLLs in the EXE folder:'
-      + #13#10 + 'd3d8.dll (dgVoodoo or DxWrapper)'
-      + #13#10 + 'd3d9.dll (DxWrapper ReShade)'
-      + #13#10 + 'dxgi.dll (dgVoodoo ReShade)'
-      + #13#10#13#10 + 'Moreover, there is a comprehensive guide available on how to run {#MyAppName} with Lutris on Linux:'
-      + #13#10 + 'https://bit.ly/flhde-setup-on-linux', mbError, MB_OK);
+      'It seems you''re using Wine. To avoid any compatibility issues, it is recommended to start {#MyAppName} using a Proton manager like Heroic Games Launcher, Faugus, or Irori.'
+      + #13#10#13#10 + 'This installer will automatically set the "native,builtin" overrides in your environment to ensure the graphics-related DLLs provided by {#MyAppName} are loaded.'
+      , mbError, MB_OK);
   end;
 end;
 
